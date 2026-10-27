@@ -1,5 +1,5 @@
 # Copyright (c) ModelScope Contributors. All rights reserved.
-"""Sparse DSA indexer loss of the ERNIE5-v2 latent-MQA layers against a plain torch KL.
+"""Sparse DSA indexer loss of the ERNIE5.5 latent-MQA layers against a plain torch KL.
 
 Checks the cuDNN target (FlashMLA ``lse_indexer`` + score recompute) and the cuDNN indexer
 backward, including the context-parallel case where the local query rows are a slice of the
@@ -18,7 +18,7 @@ BUDGET, WINDOW = 2048, 128
 
 
 def _inputs(l_local=256, s_global=4096, seed=0):
-    from mcore_bridge.model.gpts.ernie5_v2 import _ErnieFlashMQA
+    from mcore_bridge.model.gpts.ernie5_5 import _ErnieFlashMQA
     gen = torch.Generator(device='cuda').manual_seed(seed)
 
     def randn(*shape, std=1.):
@@ -63,7 +63,7 @@ def _torch_target(query, key, chosen, scale):
 
 
 def _run(l_local, s_global, grad_scale=None, coeff=0.01):
-    from mcore_bridge.model.gpts.ernie5_v2 import ErnieMQACoreAttention, _ErnieIndexerLoss
+    from mcore_bridge.model.gpts.ernie5_5 import ErnieMQACoreAttention, _ErnieIndexerLoss
     query, key, out, lse_indexer, chosen, q_idx, k_idx, w_idx, scale, s_global = _inputs(l_local, s_global)
     with torch.no_grad():
         chosen_scores = _index_logits(q_idx, k_idx, w_idx, chosen).masked_fill(chosen < 0, float('-inf'))

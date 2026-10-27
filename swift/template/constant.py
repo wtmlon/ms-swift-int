@@ -120,7 +120,7 @@ class LLMTemplateType:
     hy_v3_preview = 'hy_v3_preview'
     hy_v3 = 'hy_v3'
     ernie = 'ernie'
-    ernie5_v2 = 'ernie5_v2'
+    ernie5_5 = 'ernie5_5'
     ernie_thinking = 'ernie_thinking'
     longchat = 'longchat'
 

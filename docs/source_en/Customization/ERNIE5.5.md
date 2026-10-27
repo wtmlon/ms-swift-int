@@ -1,12 +1,12 @@
-# ERNIE5-v2
+# ERNIE5.5
 
-`ernie5_v2` is supported for Megatron-SWIFT training (`megatron sft`) only. The model is implemented in
+`ernie5_5` is supported for Megatron-SWIFT training (`megatron sft`) only. The model is implemented in
 mcore-bridge; there is no HF modeling code.
 
 ## Template
 
-The `ernie5_v2` model defaults to the template of the same name. Select it explicitly
-with `--template ernie5_v2`. Its renderer is the checkpoint's own chat_template.jinja (ERNIE
+The `ernie5_5` model defaults to the template of the same name. Select it explicitly
+with `--template ernie5_5`. Its renderer is the checkpoint's own chat_template.jinja (ERNIE
 tokenizer) with `{% generation %}` spans added; the marked assistant spans determine SFT labels.
 `enable_thinking` and the template's XML tool-call format are supported, without adding a default
 system, thinking prefix, or another agent format.
@@ -27,9 +27,9 @@ Example:
 
 ```shell
 megatron sft \
-    --model <ernie5_v2_model_dir> \
-    --model_type ernie5_v2 \
-    --template ernie5_v2 \
+    --model <ernie5_5_model_dir> \
+    --model_type ernie5_5 \
+    --template ernie5_5 \
     --dataset <dataset> \
     --tuner_type full \
     --tensor_model_parallel_size 1 \
@@ -46,7 +46,7 @@ megatron sft \
     --recompute_granularity full \
     --recompute_method uniform \
     --recompute_num_layers 1 \
-    --output_dir output/ernie5_v2
+    --output_dir output/ernie5_5
 ```
 
 ## Implementation notes

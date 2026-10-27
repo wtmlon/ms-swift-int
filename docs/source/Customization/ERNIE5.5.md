@@ -1,10 +1,10 @@
-# ERNIE5-v2
+# ERNIE5.5
 
-`ernie5_v2` 只支持 Megatron-SWIFT 训练（`megatron sft`），模型结构由 mcore-bridge 提供，没有 HF modeling 代码。
+`ernie5_5` 只支持 Megatron-SWIFT 训练（`megatron sft`），模型结构由 mcore-bridge 提供，没有 HF modeling 代码。
 
 ## 模板
 
-`ernie5_v2` 模型默认使用同名模板，显式指定方式为 `--template ernie5_v2`。
+`ernie5_5` 模型默认使用同名模板，显式指定方式为 `--template ernie5_5`。
 模板为 checkpoint 自带的 chat_template.jinja（ERNIE tokenizer）加上 `{% generation %}` 标记，
 训练 labels 使用该标记的 assistant 区域。
 支持 `enable_thinking` 以及模板中的 XML 工具调用格式；
@@ -25,9 +25,9 @@ tokenizer_config.json；模板本身随 ms-swift 包发布。
 
 ```shell
 megatron sft \
-    --model <ernie5_v2_model_dir> \
-    --model_type ernie5_v2 \
-    --template ernie5_v2 \
+    --model <ernie5_5_model_dir> \
+    --model_type ernie5_5 \
+    --template ernie5_5 \
     --dataset <dataset> \
     --tuner_type full \
     --tensor_model_parallel_size 1 \
@@ -44,7 +44,7 @@ megatron sft \
     --recompute_granularity full \
     --recompute_method uniform \
     --recompute_num_layers 1 \
-    --output_dir output/ernie5_v2
+    --output_dir output/ernie5_5
 ```
 
 ## 实现说明

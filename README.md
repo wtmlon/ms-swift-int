@@ -1,4 +1,4 @@
-# ERNIE5-v2 适配说明
+# ERNIE5.5 适配说明
 
 - 基线：ms-swift commit `a01a3ae004e0b1071814a3d357666184211ed178`
 - 环境：torch `2.12.0+cu130`，megatron-core `0.19.0`
@@ -7,12 +7,12 @@
 | 文件 | 类型 | 作用 |
 |---|---|---|
 | `setup.py` | 修改 | 打包 `swift/template/templates/*.jinja` |
-| `swift/model/constant.py` | 修改 | 新增模型类型 `ernie5_v2` |
-| `swift/model/models/baidu.py` | 修改 | 注册 ERNIE5-v2：兼容 transformers>=5 的 config 与仅供 Megatron 导出的占位模型 |
-| `swift/template/constant.py` | 修改 | 新增模板类型 `ernie5_v2` |
+| `swift/model/constant.py` | 修改 | 新增模型类型 `ernie5_5` |
+| `swift/model/models/baidu.py` | 修改 | 注册 ERNIE5.5：兼容 transformers>=5 的 config 与仅供 Megatron 导出的占位模型 |
+| `swift/template/constant.py` | 修改 | 新增模板类型 `ernie5_5` |
 | `swift/template/template_inputs.py` | 修改 | 保留 assistant 消息中的 `reasoning_content` / `thinking` |
-| `swift/template/templates/baidu.py` | 修改 | `Ernie5V2Template`：用 ernie5_v2.jinja 渲染，按 generation 区间生成 labels |
-| `swift/template/templates/ernie5_v2.jinja` | 新增 | 对话模板：checkpoint 自带 chat_template 加 generation 标记 |
+| `swift/template/templates/baidu.py` | 修改 | `Ernie5_5Template`：用 ernie5_5.jinja 渲染，按 generation 区间生成 labels |
+| `swift/template/templates/ernie5_5.jinja` | 新增 | 对话模板：checkpoint 自带 chat_template 加 generation 标记 |
 | `swift/megatron/arguments/megatron_args.py` | 修改 | 新增 `--calculate_per_row_loss`、`--load_model_weights` 及校验 |
 | `swift/megatron/trainers/base.py` | 修改 | `--load_model_weights false` 时跳过加载权重，随机初始化训练 |
 | `swift/megatron/trainers/trainer.py` | 修改 | per-row loss：每行按其监督 token 数（CP 组内汇总）求均值 |
@@ -30,8 +30,8 @@ export PYTORCH_ALLOC_CONF=expandable_segments:True CUDA_DEVICE_MAX_CONNECTIONS=1
 
 megatron sft \
     --model ${MODEL_DIR:?} \
-    --model_type ernie5_v2 \
-    --template ernie5_v2 \
+    --model_type ernie5_5 \
+    --template ernie5_5 \
     --cached_dataset ${CACHED_DATASET:?} \
     --truncation_strategy split \
     --packing false \

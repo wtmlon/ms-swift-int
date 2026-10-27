@@ -27,12 +27,12 @@ class ERNIETemplateMeta(TemplateMeta):
 register_template(ERNIETemplateMeta(LLMTemplateType.ernie))
 
 
-class Ernie5V2Template(Template):
-    """Render with ``ernie5_v2.jinja``, the checkpoint's chat_template.jinja with ``{% generation %}`` spans
+class Ernie5_5Template(Template):
+    """Render with ``ernie5_5.jinja``, the checkpoint's chat_template.jinja with ``{% generation %}`` spans
     added, so the assistant spans become the SFT labels."""
 
     def _chat_template(self) -> str:
-        return Path(__file__).with_name('ernie5_v2.jinja').read_text(encoding='utf-8')
+        return Path(__file__).with_name('ernie5_5.jinja').read_text(encoding='utf-8')
 
     def _preprocess_tools(self, inputs):
         # The original Jinja template owns tool declarations and tool messages.
@@ -42,12 +42,12 @@ class Ernie5V2Template(Template):
         if isinstance(inputs, dict) and 'messages' in inputs:
             inputs = deepcopy(inputs)
             # Keep the original OpenAI messages before common tool normalization.
-            inputs['_ernie5_v2_messages'] = deepcopy(inputs['messages'])
-            inputs['_ernie5_v2_tools'] = deepcopy(inputs.get('tools'))
+            inputs['_ernie5_5_messages'] = deepcopy(inputs['messages'])
+            inputs['_ernie5_5_tools'] = deepcopy(inputs.get('tools'))
         return super().encode(inputs, *args, **kwargs)
 
     def _encode(self, inputs: StdTemplateInputs) -> Dict[str, Any]:
-        messages = deepcopy(inputs.extra_kwargs.get('_ernie5_v2_messages', inputs.messages))
+        messages = deepcopy(inputs.extra_kwargs.get('_ernie5_5_messages', inputs.messages))
         if not messages or messages[0]['role'] not in {'system', 'developer'}:
             if inputs.system is not None:
                 messages.insert(0, {'role': 'system', 'content': inputs.system})
@@ -71,7 +71,7 @@ class Ernie5V2Template(Template):
         if self.enable_thinking is not None:
             kwargs.setdefault('enable_thinking', self.enable_thinking)
         kwargs.setdefault('preserve_thinking', self._get_preserve_thinking(inputs))
-        tools = inputs.extra_kwargs.get('_ernie5_v2_tools', inputs.tools)
+        tools = inputs.extra_kwargs.get('_ernie5_5_tools', inputs.tools)
         if tools:
             kwargs['tools'] = tools
         add_generation_prompt = kwargs.pop('add_generation_prompt', messages[-1]['role'] != 'assistant')
@@ -97,13 +97,13 @@ class Ernie5V2Template(Template):
 
 register_template(
     TemplateMeta(
-        LLMTemplateType.ernie5_v2,
+        LLMTemplateType.ernie5_5,
         prefix=[],
         prompt=['{{QUERY}}'],
         chat_sep=[],
         suffix=['<|im_end|>'],
         system_prefix=['{{SYSTEM}}'],
-        template_cls=Ernie5V2Template,
+        template_cls=Ernie5_5Template,
         is_thinking=True,
         thinking_prefix='<think>\n',
         preserve_thinking=True))

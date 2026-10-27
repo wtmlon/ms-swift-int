@@ -41,8 +41,8 @@ register_model(
     ))
 
 
-class Ernie5V2Config(PretrainedConfig):
-    model_type = 'ernie5_v2'
+class Ernie5_5Config(PretrainedConfig):
+    model_type = 'ernie5_5'
 
     def __init__(self, rope_scaling=None, rope_type=None, **kwargs):
         # transformers>=5 standardizes legacy rope keys inside __init__ and fails on this config; the model
@@ -59,27 +59,27 @@ class Ernie5V2Config(PretrainedConfig):
         self.rope_type = rope_type
 
 
-class Ernie5V2Loader(ModelLoader):
+class Ernie5_5Loader(ModelLoader):
 
     def get_config(self, model_dir: str) -> PretrainedConfig:
-        AutoConfig.register(Ernie5V2Config.model_type, Ernie5V2Config, exist_ok=True)
-        self.auto_config_cls = Ernie5V2Config
+        AutoConfig.register(Ernie5_5Config.model_type, Ernie5_5Config, exist_ok=True)
+        self.auto_config_cls = Ernie5_5Config
         return super().get_config(model_dir)
 
     def get_model(self, model_dir: str, config, processor, model_kwargs) -> PreTrainedModel:
         # The Megatron safetensors export only needs a config-carrying placeholder (return_dummy_model).
         if not self.return_dummy_model:
-            raise NotImplementedError('ERNIE5-v2 has no HF modeling code; train it with `megatron sft`.')
+            raise NotImplementedError('ERNIE5.5 has no HF modeling code; train it with `megatron sft`.')
         return PreTrainedModel(config)
 
 
 # Megatron (mcore-bridge) training only; there is no HF modeling code for this model yet.
 register_model(
     ModelMeta(
-        LLMModelType.ernie5_v2,
+        LLMModelType.ernie5_5,
         [],
-        Ernie5V2Loader,
-        template=TemplateType.ernie5_v2,
+        Ernie5_5Loader,
+        template=TemplateType.ernie5_5,
         architectures=['Ernie5V2ForCausalLM', 'ErnieForCausalLM', 'Ernie5_5_MoeForCausalLM'],
     ))
 

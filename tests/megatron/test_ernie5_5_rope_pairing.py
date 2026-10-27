@@ -1,7 +1,7 @@
 # Copyright (c) ModelScope Contributors. All rights reserved.
 import pytest
 import torch
-from mcore_bridge.model.gpts.ernie5_v2 import Ernie5V2Config, _ernie_deinterleave, _ernie_half_rope
+from mcore_bridge.model.gpts.ernie5_5 import Ernie5_5Config, _ernie_deinterleave, _ernie_half_rope
 from types import SimpleNamespace
 
 
@@ -44,11 +44,11 @@ def test_adjacent_pairing_requires_latent_mqa_layers(attention, layer_types):
     config = _config_stub(
         ernie_mqa_rope_adjacent_pairing=True, ernie_hybrid_mla_attention=attention, ernie_layer_types=layer_types)
     with pytest.raises(ValueError, match='mqa_latent_rope_adjacent_pairing'):
-        Ernie5V2Config.__post_init__(config)
+        Ernie5_5Config.__post_init__(config)
 
 
 def test_mla_layers_require_latent_mqa():
     config = _config_stub(
         ernie_mqa_rope_adjacent_pairing=False, ernie_hybrid_mla_attention='mha', ernie_layer_types=['hca', 'mla'])
     with pytest.raises(ValueError, match='only as latent MQA'):
-        Ernie5V2Config.__post_init__(config)
+        Ernie5_5Config.__post_init__(config)

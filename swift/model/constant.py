@@ -112,7 +112,7 @@ class LLMModelType:
     hy_v3 = 'hy_v3'
     ernie4_5 = 'ernie4_5'
     ernie4_5_moe = 'ernie4_5_moe'
-    ernie5_v2 = 'ernie5_v2'
+    ernie5_5 = 'ernie5_5'
     gemma_emb = 'gemma_emb'
     longchat = 'longchat'
     iquestcoder = 'iquestcoder'

@@ -2,14 +2,14 @@
 import pytest
 import torch
 from mcore_bridge.model.gpt_model import GPTModel
-from mcore_bridge.model.gpts.ernie5_v2 import Ernie5V2GPTModel
+from mcore_bridge.model.gpts.ernie5_5 import Ernie5_5GPTModel
 from megatron.core.packed_seq_params import PackedSeqParams
 from types import SimpleNamespace
 from unittest.mock import patch
 
 
 def _model(cp=1, pp=1):
-    model = Ernie5V2GPTModel.__new__(Ernie5V2GPTModel)
+    model = Ernie5_5GPTModel.__new__(Ernie5_5GPTModel)
     object.__setattr__(model, 'config',
                        SimpleNamespace(context_parallel_size=cp, pipeline_model_parallel_size=pp))
     return model
