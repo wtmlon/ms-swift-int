@@ -1,3 +1,103 @@
+# ERNIE5-v2 适配说明
+
+- 基线：ms-swift commit `a01a3ae004e0b1071814a3d357666184211ed178`
+- 环境：torch `2.12.0+cu130`，megatron-core `0.19.0`
+- 模型实现位于 mcore-bridge（见其 README），本仓库负责模型/模板注册、训练参数与 loss
+
+| 文件 | 类型 | 作用 |
+|---|---|---|
+| `setup.py` | 修改 | 打包 `swift/template/templates/*.jinja` |
+| `swift/model/constant.py` | 修改 | 新增模型类型 `ernie5_v2` |
+| `swift/model/models/baidu.py` | 修改 | 注册 ERNIE5-v2：兼容 transformers>=5 的 config 与仅供 Megatron 导出的占位模型 |
+| `swift/template/constant.py` | 修改 | 新增模板类型 `ernie5_v2` |
+| `swift/template/template_inputs.py` | 修改 | 保留 assistant 消息中的 `reasoning_content` / `thinking` |
+| `swift/template/templates/baidu.py` | 修改 | `Ernie5V2Template`：按 tokenizer 选择 jinja 渲染，按 generation 区间生成 labels |
+| `swift/template/templates/ernie5_v2.jinja` | 新增 | o200k ChatML tokenizer 的对话模板 |
+| `swift/template/templates/ernie5_v2_ernie.jinja` | 新增 | ERNIE tokenizer 的对话模板（带 generation 标记） |
+| `swift/megatron/arguments/megatron_args.py` | 修改 | 新增 `--calculate_per_row_loss`、`--load_model_weights` 及校验 |
+| `swift/megatron/trainers/base.py` | 修改 | `--load_model_weights false` 时跳过加载权重，随机初始化训练 |
+| `swift/megatron/trainers/trainer.py` | 修改 | per-row loss：每行按其监督 token 数（CP 组内汇总）求均值 |
+| `swift/megatron/init.py` | 修改 | DistributedOptimizer fp32 shard 转为 leaf，修复 mcore<0.20 下 `--optimizer_cpu_offload` |
+
+## 启动训练
+
+16 节点 × 4 卡，CP64 / EP64 / GBS2，256K 上下文。每个节点设置 `NODE_RANK` 后执行：
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+export NNODES=${NNODES:-16} NPROC_PER_NODE=4 NODE_RANK=${NODE_RANK:?} MASTER_ADDR=${MASTER_ADDR:?} MASTER_PORT=${MASTER_PORT:-29500}
+export PYTORCH_ALLOC_CONF=expandable_segments:True CUDA_DEVICE_MAX_CONNECTIONS=1 NCCL_NVLS_ENABLE=0
+
+megatron sft \
+    --model ${MODEL_DIR:?} \
+    --model_type ernie5_v2 \
+    --template ernie5_v2 \
+    --cached_dataset ${CACHED_DATASET:?} \
+    --truncation_strategy split \
+    --packing false \
+    --split_dataset_ratio 0 \
+    --dataset_shuffle false \
+    --train_dataloader_shuffle false \
+    --tuner_type full \
+    --tensor_model_parallel_size 1 \
+    --pipeline_model_parallel_size 1 \
+    --context_parallel_size 64 \
+    --cp_partition_mode contiguous \
+    --sequence_packing_scheduler dp_balanced \
+    --expert_model_parallel_size 64 \
+    --expert_tensor_parallel_size 1 \
+    --sequence_parallel false \
+    --micro_batch_size 1 \
+    --global_batch_size 2 \
+    --max_length 262144 \
+    --train_iters 2065 \
+    --padding_free true \
+    --bf16 true \
+    --attention_backend local \
+    --apply_rope_fusion false \
+    --masked_softmax_fusion false \
+    --bias_activation_fusion false \
+    --gradient_accumulation_fusion false \
+    --moe_grouped_gemm true \
+    --csa_dense_mode true \
+    --moe_permute_fusion false \
+    --moe_token_dispatcher_type alltoall \
+    --moe_aux_loss_coeff 0 \
+    --moe_z_loss_coeff 0 \
+    --megatron_extra_kwargs '{"ernie_router_bias_update_rate": 1e-4}' \
+    --calculate_per_row_loss true \
+    --dsa_indexer_loss_coeff 0.01 \
+    --dsa_indexer_use_sparse_loss true \
+    --recompute_granularity full \
+    --recompute_method uniform \
+    --recompute_num_layers 1 \
+    --optimizer dist_muon \
+    --muon_momentum 0.95 \
+    --muon_use_nesterov true \
+    --muon_scale_mode spectral \
+    --muon_extra_scale_factor 0.2 \
+    --muon_num_ns_steps 5 \
+    --muon_coefficient_type quintic \
+    --muon_split_qkv false \
+    --muon_fp32_matmul_prec medium \
+    --lr 2e-5 \
+    --lr_decay_style cosine \
+    --lr_warmup_iters 103 \
+    --lr_decay_iters 2065 \
+    --min_lr 2e-6 \
+    --weight_decay 0.1 \
+    --clip_grad 1.0 \
+    --seed 42 \
+    --logging_steps 1 \
+    --save_steps 1000000 \
+    --no_save_optim true \
+    --no_save_rng true \
+    --output_dir ${OUTPUT_DIR:?}
+```
+
+---
+
 # SWIFT (Scalable lightWeight Infrastructure for Fine-Tuning)
 
 <p align="center">

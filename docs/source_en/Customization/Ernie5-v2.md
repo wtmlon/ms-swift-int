@@ -20,9 +20,11 @@ and tokenizer_config.json. The Jinja templates are included in the ms-swift pack
 
 ## Training requirements
 
-- Only packed THD inputs are supported, so set `--padding_free true`; the model raises an error
-  when no THD `packed_seq_params` is passed.
-- Only TP1 is supported. Context parallelism requires `--cp_partition_mode contiguous`.
+- The model runs packed THD internally, and `--padding_free true` is recommended. With
+  `--padding_free false`, the model entry drops right padding, packs the batch into THD, and scatters
+  the loss/logits back to the original `[b, s]` shape with zeros at padding. This path supports right
+  padding only and requires `context_parallel_size=1` and `pipeline_model_parallel_size=1`.
+- Only TP1 is supported. Context parallelism requires `--padding_free true` and `--cp_partition_mode contiguous`.
 - HCA layers require `--csa_dense_mode true`.
 
 Example:

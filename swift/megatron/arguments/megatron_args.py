@@ -516,6 +516,7 @@ class MegatronArguments(RLHFMegatronArgumentsMixin, MegatronTunerMixin):
     cross_entropy_loss_fusion: bool = True
     cross_entropy_fusion_impl: Literal['native', 'te'] = 'native'
     calculate_per_token_loss: Optional[bool] = None
+    calculate_per_row_loss: bool = False
     attention_backend: str = 'flash'  # flash, fused, unfused, local, auto
     optimizer: Literal['adam', 'sgd', 'muon', 'dist_muon'] = 'adam'
     optimizer_cpu_offload: bool = False
@@ -784,6 +785,14 @@ class MegatronArguments(RLHFMegatronArgumentsMixin, MegatronTunerMixin):
                 self.lr = 1e-4
         if self.task_type is None:
             self.task_type = 'causal_lm'
+        if self.calculate_per_row_loss:
+            if self.task_type != 'causal_lm' or self.rlhf_type is not None:
+                raise ValueError('calculate_per_row_loss only supports causal_lm pretraining/fine-tuning.')
+            if self.calculate_per_token_loss:
+                raise ValueError('calculate_per_row_loss is incompatible with calculate_per_token_loss=True.')
+            if self.bridge_backend != 'mcore-bridge':
+                raise ValueError('calculate_per_row_loss requires bridge_backend="mcore-bridge".')
+            self.calculate_per_token_loss = False
         if self.rlhf_type == 'gkd':
             if self.calculate_per_token_loss is False:
                 logger.warning("calculate_per_token_loss=False is incompatible with rlhf_type='gkd'; forcing True.")

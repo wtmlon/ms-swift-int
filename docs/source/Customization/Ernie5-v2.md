@@ -17,8 +17,10 @@ tokenizer_config.json；模板本身随 ms-swift 包发布。
 
 ## 训练要求
 
-- 只支持 packed THD 输入，需要设置 `--padding_free true`；未传入 THD `packed_seq_params` 时模型直接报错。
-- 只支持 TP1。context parallel 需要 `--cp_partition_mode contiguous`。
+- 模型内部只运行 packed THD。推荐 `--padding_free true`。
+  `--padding_free false` 时，模型入口会去掉右 padding，把 batch 拼成 THD 再计算，loss/logits 再按原 `[b, s]` 形状还原，padding 位置为 0。
+  这种方式只支持右 padding，且要求 `context_parallel_size=1`、`pipeline_model_parallel_size=1`。
+- 只支持 TP1。context parallel 需要 `--padding_free true` 和 `--cp_partition_mode contiguous`。
 - HCA 层需要 `--csa_dense_mode true`。
 
 示例：

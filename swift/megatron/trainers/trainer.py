@@ -70,10 +70,30 @@ class MegatronTrainer(BaseMegatronTrainer):
         lm_loss = loss[0]
         lm_loss = lm_loss.clone()
         local_num_tokens = loss[1].detach().clone().to(torch.int)
+        if args.calculate_per_row_loss:
+            lm_loss, local_num_tokens, reporting_loss = self._per_row_loss(lm_loss, reporting_loss)
         metrics = {'loss': reporting_loss}
         if args.enable_channel_loss:
             metrics.update(self._compute_channel_loss(losses, loss_mask, channels, packed_seq_params))
         return (lm_loss, local_num_tokens, metrics)
+
+    @staticmethod
+    def _per_row_loss(lm_loss, reporting_loss):
+        """Average every micro batch (packed row) over its own supervised tokens, counted over the CP group.
+
+        Megatron divides the returned loss by ``num_tokens`` and the micro batch count, and averages the
+        gradients over DP x CP; returning ``cp * S_local / N_row`` with ``num_tokens = 1`` makes the
+        objective the mean of the per-row token means. The logged ``[S_local / N_row, 1 / cp]`` sums over
+        DP x CP and the micro batches to the same row mean.
+        """
+        cp_size = mpu.get_context_parallel_world_size()
+        row_num_tokens = reporting_loss[1].clone()
+        if cp_size > 1:
+            dist.all_reduce(row_num_tokens, group=mpu.get_context_parallel_group())
+        row_num_tokens = row_num_tokens.clamp(min=1)
+        reporting_loss = torch.stack([reporting_loss[0] / row_num_tokens, reporting_loss.new_tensor(1. / cp_size)])
+        num_tokens = torch.ones((), dtype=torch.int, device=lm_loss.device)
+        return lm_loss * (cp_size / row_num_tokens), num_tokens, reporting_loss
 
     def _compute_channel_loss(self, losses, loss_mask, channels, packed_seq_params=None):
         args = self.args

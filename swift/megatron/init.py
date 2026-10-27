@@ -150,6 +150,34 @@ def _patch_unified_memory():
         cpp_extension.load_inline = load_inline
 
 
+def _patch_distrib_optimizer_fp32_shards():
+    """Make the fp32 param shards of DistributedOptimizer leaves, as Megatron does for the float16 ones.
+
+    megatron-core<0.20 builds them as ``model_param.view(-1)[...]``, which keeps the autograd graph, so
+    ``--optimizer_cpu_offload`` fails with ``can't optimize a non-leaf Tensor`` when HybridDeviceOptimizer
+    re-adds the param groups. ``detach()`` shares the storage, so the model param is still updated in place.
+    """
+    from megatron.core.optimizer.distrib_optimizer import DistributedOptimizer
+    build_groups = DistributedOptimizer._build_model_and_main_param_groups.__func__
+
+    def _build_model_and_main_param_groups(cls, gbuf_ranges, param_gbuf_map, opt_group_ranges, config):
+        groups = build_groups(cls, gbuf_ranges, param_gbuf_map, opt_group_ranges, config)
+        for group_range, shards in zip(opt_group_ranges, groups[3]):  # shard_fp32_groups
+            leaves = {}
+            for i, shard in enumerate(shards):
+                if shard.is_leaf:
+                    continue
+                leaf = shard.detach()
+                leaf.__dict__.update(shard.__dict__)  # tensor-parallel / optimizer metadata
+                leaves[id(shard)] = shards[i] = leaf
+            if leaves:
+                params = group_range['orig_group']['params']
+                group_range['orig_group']['params'] = [leaves.get(id(p), p) for p in params]
+        return groups
+
+    DistributedOptimizer._build_model_and_main_param_groups = classmethod(_build_model_and_main_param_groups)
+
+
 def _patch_vllm_qwen4_exp_config():
     """Backfill config defaults vLLM's qwen4_exp config class does not declare.
 
@@ -355,6 +383,7 @@ def init_megatron_env():
         from swift.model.npu_patcher import patch_mindspeed_fla_gdn_implementation
         patch_mindspeed_fla_gdn_implementation()
     _patch__batched_p2p_ops()
+    _patch_distrib_optimizer_fp32_shards()
     logging.root.setLevel(logging_level)  # revert logger level
     try:
         _patch_torch_FileSystemReader()
