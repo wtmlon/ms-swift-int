@@ -11,9 +11,8 @@
 | `swift/model/models/baidu.py` | 修改 | 注册 ERNIE5-v2：兼容 transformers>=5 的 config 与仅供 Megatron 导出的占位模型 |
 | `swift/template/constant.py` | 修改 | 新增模板类型 `ernie5_v2` |
 | `swift/template/template_inputs.py` | 修改 | 保留 assistant 消息中的 `reasoning_content` / `thinking` |
-| `swift/template/templates/baidu.py` | 修改 | `Ernie5V2Template`：按 tokenizer 选择 jinja 渲染，按 generation 区间生成 labels |
-| `swift/template/templates/ernie5_v2.jinja` | 新增 | o200k ChatML tokenizer 的对话模板 |
-| `swift/template/templates/ernie5_v2_ernie.jinja` | 新增 | ERNIE tokenizer 的对话模板（带 generation 标记） |
+| `swift/template/templates/baidu.py` | 修改 | `Ernie5V2Template`：用 ernie5_v2.jinja 渲染，按 generation 区间生成 labels |
+| `swift/template/templates/ernie5_v2.jinja` | 新增 | 对话模板：checkpoint 自带 chat_template 加 generation 标记 |
 | `swift/megatron/arguments/megatron_args.py` | 修改 | 新增 `--calculate_per_row_loss`、`--load_model_weights` 及校验 |
 | `swift/megatron/trainers/base.py` | 修改 | `--load_model_weights false` 时跳过加载权重，随机初始化训练 |
 | `swift/megatron/trainers/trainer.py` | 修改 | per-row loss：每行按其监督 token 数（CP 组内汇总）求均值 |

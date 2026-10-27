@@ -28,7 +28,7 @@ def tokenizer():
 
 
 @pytest.mark.parametrize('case', CASES, ids=[c['name'] for c in CASES])
-def test_original_erniebot_rendering(tokenizer, case):
+def test_checkpoint_template_rendering(tokenizer, case):
     template = get_template(tokenizer, template_type='ernie5_v2')
     template.set_mode('transformers' if case.get('inference') else 'train')
     inputs = {'messages': case['messages'], 'chat_template_kwargs': case.get('kwargs', {})}

@@ -28,17 +28,11 @@ register_template(ERNIETemplateMeta(LLMTemplateType.ernie))
 
 
 class Ernie5V2Template(Template):
-    """Use erniebot's exact ChatML renderer and its generation spans for SFT labels.
-
-    The renderer follows the tokenizer: the o200k ChatML tokenizer uses ``ernie5_v2.jinja``; the ERNIE
-    tokenizer of the released checkpoints (its prompts start with ``<|ERNIE_MASK|>``) uses
-    ``ernie5_v2_ernie.jinja``, the checkpoint's own chat_template.jinja with ``{% generation %}`` spans added.
-    """
+    """Render with ``ernie5_v2.jinja``, the checkpoint's chat_template.jinja with ``{% generation %}`` spans
+    added, so the assistant spans become the SFT labels."""
 
     def _chat_template(self) -> str:
-        ernie = '<|ERNIE_MASK|>' in (self.tokenizer.chat_template or '')
-        name = 'ernie5_v2_ernie.jinja' if ernie else 'ernie5_v2.jinja'
-        return Path(__file__).with_name(name).read_text(encoding='utf-8')
+        return Path(__file__).with_name('ernie5_v2.jinja').read_text(encoding='utf-8')
 
     def _preprocess_tools(self, inputs):
         # The original Jinja template owns tool declarations and tool messages.

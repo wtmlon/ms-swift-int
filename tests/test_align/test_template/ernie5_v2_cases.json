@@ -1,6 +1,6 @@
 {
-  "tokenizer": "erniebot/ernie-dataflow/tokenizers/o200k_chatml",
-  "template_sha256": "ec244b876e7fa1ec7117053ac7192d84bc92b77462e14caea208197d46e14871",
+  "tokenizer": "checkpoint chat_template.jinja",
+  "template_sha256": "82b572cfd63ef98961512e7216ef7478dbba5a40ac96fee28e8753335e674a50",
   "vocab_size": 200027,
   "cases": [
     {
@@ -15,8 +15,8 @@
           "content": "答案是 2。"
         }
       ],
-      "text": "<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n答案是 2。<|im_end|>\n",
-      "supervised_text": "答案是 2。<|im_end|>"
+      "text": "<|ERNIE_MASK|><|im_start|>system\n<global_setting>\nreasoning_effort=high\n</global_setting><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n</think>答案是 2。<|im_end|>",
+      "supervised_text": "</think>答案是 2。<|im_end|>"
     },
     {
       "name": "multi",
@@ -38,8 +38,8 @@
           "content": "答案是 2。"
         }
       ],
-      "text": "<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n答案是 2。<|im_end|>\n<|im_start|>user\n继续<|im_end|>\n<|im_start|>assistant\n答案是 2。<|im_end|>\n",
-      "supervised_text": "答案是 2。<|im_end|>答案是 2。<|im_end|>"
+      "text": "<|ERNIE_MASK|><|im_start|>system\n<global_setting>\nreasoning_effort=high\n</global_setting><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n</think>答案是 2。<|im_end|>\n<|im_start|>user\n继续<|im_end|>\n<|im_start|>assistant\n</think>答案是 2。<|im_end|>",
+      "supervised_text": "</think>答案是 2。<|im_end|></think>答案是 2。<|im_end|>"
     },
     {
       "name": "system",
@@ -57,8 +57,8 @@
           "content": "答案是 2。"
         }
       ],
-      "text": "<|im_start|>system\n你是助手。<|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n答案是 2。<|im_end|>\n",
-      "supervised_text": "答案是 2。<|im_end|>"
+      "text": "<|ERNIE_MASK|><|im_start|>system\n<system_setting>\n你是助手。\n</system_setting>\n<global_setting>\nreasoning_effort=high\n</global_setting><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n</think>答案是 2。<|im_end|>",
+      "supervised_text": "</think>答案是 2。<|im_end|>"
     },
     {
       "name": "developer",
@@ -76,8 +76,8 @@
           "content": "答案是 2。"
         }
       ],
-      "text": "<|im_start|>system\nBe precise.<|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n答案是 2。<|im_end|>\n",
-      "supervised_text": "答案是 2。<|im_end|>"
+      "text": "<|ERNIE_MASK|><|im_start|>system\n<global_setting>\nreasoning_effort=high\n</global_setting><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n</think>答案是 2。<|im_end|>",
+      "supervised_text": "</think>答案是 2。<|im_end|>"
     },
     {
       "name": "reasoning_field",
@@ -92,8 +92,8 @@
           "reasoning_content": "逐步求和。"
         }
       ],
-      "text": "<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>\n逐步求和。\n</think>\n\n答案是 2。<|im_end|>\n",
-      "supervised_text": "逐步求和。\n</think>\n\n答案是 2。<|im_end|>"
+      "text": "<|ERNIE_MASK|><|im_start|>system\n<global_setting>\nreasoning_effort=high\n</global_setting><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>逐步求和。</think>答案是 2。<|im_end|>",
+      "supervised_text": "<think>逐步求和。</think>答案是 2。<|im_end|>"
     },
     {
       "name": "reasoning_tags",
@@ -107,8 +107,8 @@
           "content": "<think>\n逐步求和。\n</think>\n\n答案是 2。"
         }
       ],
-      "text": "<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>\n逐步求和。\n</think>\n\n答案是 2。<|im_end|>\n",
-      "supervised_text": "逐步求和。\n</think>\n\n答案是 2。<|im_end|>"
+      "text": "<|ERNIE_MASK|><|im_start|>system\n<global_setting>\nreasoning_effort=high\n</global_setting><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>逐步求和。</think>答案是 2。<|im_end|>",
+      "supervised_text": "<think>逐步求和。</think>答案是 2。<|im_end|>"
     },
     {
       "name": "reasoning_history_removed",
@@ -135,8 +135,8 @@
       "kwargs": {
         "preserve_thinking": false
       },
-      "text": "<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n答案是 2。<|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>\ncurrent\n</think>\n\n答案是 2。<|im_end|>\n",
-      "supervised_text": "答案是 2。<|im_end|>current\n</think>\n\n答案是 2。<|im_end|>"
+      "text": "<|ERNIE_MASK|><|im_start|>system\n<global_setting>\nreasoning_effort=high\n</global_setting><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>history</think>答案是 2。<|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>current</think>答案是 2。<|im_end|>",
+      "supervised_text": "<think>history</think>答案是 2。<|im_end|><think>current</think>答案是 2。<|im_end|>"
     },
     {
       "name": "tools_xml",
@@ -187,63 +187,8 @@
           }
         }
       ],
-      "text": "<|im_start|>system\n# Tools\n\nYou have access to the following functions:\n\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"add\", \"description\": \"求和\", \"parameters\": {\"type\": \"object\", \"properties\": {\"x\": {\"type\": \"integer\"}}}}}\n</tools>\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:<think>\nBrief explanation of tool call\n</think>\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n<IMPORTANT>\nReminder:\n- You can use the <think></think> block to plan your next tool call OR to synthesize data and formulate your final response to the user.\n- ALL explanation and reasoning MUST be placed strictly inside the <think></think> block.- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags.- If you choose to call a tool, you MUST output the <tool_call> block IMMEDIATELY after thinking, with NO conversational text before it.- The <tool_call> and <function> tags MUST be at the very beginning of a new line, with NO spaces or indentation before them.- To call multiple functions, output a separate, completely closed <tool_call></tool_call> block for EACH function. Do NOT nest <tool_call> blocks.\n- If you have all necessary data, provide your final answer directly to the user without any tool call.\n</IMPORTANT><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>\n调用函数。\n</think>\n\n<tool_call>\n<function=add>\n<parameter=x>\n1\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n2\n</tool_response><|im_end|>\n<|im_start|>assistant\n答案是 2。<|im_end|>\n",
-      "supervised_text": "调用函数。\n</think>\n\n<tool_call>\n<function=add>\n<parameter=x>\n1\n</parameter>\n</function>\n</tool_call><|im_end|>答案是 2。<|im_end|>"
-    },
-    {
-      "name": "tools_json",
-      "messages": [
-        {
-          "role": "user",
-          "content": "你好，计算 1+1。"
-        },
-        {
-          "role": "assistant",
-          "content": "",
-          "reasoning_content": "调用函数。",
-          "tool_calls": [
-            {
-              "type": "function",
-              "function": {
-                "name": "add",
-                "arguments": {
-                  "x": 1
-                }
-              }
-            }
-          ]
-        },
-        {
-          "role": "tool",
-          "content": "2"
-        },
-        {
-          "role": "assistant",
-          "content": "答案是 2。"
-        }
-      ],
-      "tools": [
-        {
-          "type": "function",
-          "function": {
-            "name": "add",
-            "description": "求和",
-            "parameters": {
-              "type": "object",
-              "properties": {
-                "x": {
-                  "type": "integer"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "kwargs": {
-        "tool_call_format": "json"
-      },
-      "text": "<|im_start|>system\n# Tools\n\nYou have access to the following functions:\n\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"add\", \"description\": \"求和\", \"parameters\": {\"type\": \"object\", \"properties\": {\"x\": {\"type\": \"integer\"}}}}}\n</tools>\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:<think>\nBrief explanation of tool call\n</think>\n<tool_call>\n{\"name\": \"example_function_name\", \"arguments\": {\"example_parameter_1\": \"value_1\", \"example_parameter_2\": \"This is the value for the second parameter\"}}\n</tool_call>\n<IMPORTANT>\nReminder:\n- You can use the <think></think> block to plan your next tool call OR to synthesize data and formulate your final response to the user.\n- ALL explanation and reasoning MUST be placed strictly inside the <think></think> block.- Function calls MUST follow the specified format: a single JSON object with \"name\" and \"arguments\" keys inside <tool_call></tool_call> XML tags.- If you choose to call a tool, you MUST output the <tool_call> block IMMEDIATELY after thinking, with NO conversational text before it.- The <tool_call> tag MUST be at the very beginning of a new line, with NO spaces or indentation before it.- To call multiple functions, output a separate, completely closed <tool_call></tool_call> block for EACH function. Do NOT nest <tool_call> blocks.\n- If you have all necessary data, provide your final answer directly to the user without any tool call.\n</IMPORTANT><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>\n调用函数。\n</think>\n\n<tool_call>\n{\"name\": \"add\", \"arguments\": {\"x\": 1}}\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n2\n</tool_response><|im_end|>\n<|im_start|>assistant\n答案是 2。<|im_end|>\n",
-      "supervised_text": "调用函数。\n</think>\n\n<tool_call>\n{\"name\": \"add\", \"arguments\": {\"x\": 1}}\n</tool_call><|im_end|>答案是 2。<|im_end|>"
+      "text": "<|ERNIE_MASK|><|im_start|>system\n<global_setting>\nreasoning_effort=high\nparallel_tool_calls=True\n</global_setting>\n<tool_list>\n[{\"type\": \"function\", \"function\": {\"name\": \"add\", \"description\": \"求和\", \"parameters\": {\"type\": \"object\", \"properties\": {\"x\": {\"type\": \"integer\"}}}}}]\n</tool_list><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>调用函数。</think><ernie:tool_call>\n<invoke name=\"add\"><parameter name=\"x\">1</parameter></invoke>\n</ernie:tool_call><|im_end|>\n<|im_start|>tool\n<tool_output>2</tool_output><|im_end|>\n<|im_start|>assistant\n</think>答案是 2。<|im_end|>",
+      "supervised_text": "<think>调用函数。</think><ernie:tool_call>\n<invoke name=\"add\"><parameter name=\"x\">1</parameter></invoke>\n</ernie:tool_call><|im_end|></think>答案是 2。<|im_end|>"
     },
     {
       "name": "inference_on",
@@ -254,8 +199,7 @@
         }
       ],
       "inference": true,
-      "text": "<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>\n",
-      "supervised_text": ""
+      "text": "<|ERNIE_MASK|><|im_start|>system\n<global_setting>\nreasoning_effort=high\n</global_setting><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>"
     },
     {
       "name": "inference_off",
@@ -269,8 +213,7 @@
       "kwargs": {
         "enable_thinking": false
       },
-      "text": "<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-      "supervised_text": ""
+      "text": "<|ERNIE_MASK|><|im_start|>system\n<global_setting>\n</global_setting><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n</think>"
     },
     {
       "name": "think_switch",
@@ -285,8 +228,7 @@
         }
       ],
       "inference": true,
-      "text": "<|im_start|>system\nBe brief.<|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-      "supervised_text": ""
+      "text": "<|ERNIE_MASK|><|im_start|>system\n<system_setting>\n<|think_off|> Be brief.\n</system_setting>\n<global_setting>\nreasoning_effort=high\n</global_setting><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>"
     }
   ]
 }

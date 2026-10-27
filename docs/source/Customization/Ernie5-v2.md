@@ -5,14 +5,12 @@
 ## 模板
 
 `ernie5_v2` 模型默认使用同名模板，显式指定方式为 `--template ernie5_v2`。
-模板来源为原始 erniebot 仓库的 `ernie-dataflow/tokenizers/o200k_chatml/chat_template.jinja`。
-渲染使用该 Jinja 文件，训练 labels 使用模板 `{% generation %}` 标记的 assistant 区域。
-支持 `enable_thinking`、`preserve_thinking` 以及模板中的 XML/JSON 工具调用格式；
+模板为 checkpoint 自带的 chat_template.jinja（ERNIE tokenizer）加上 `{% generation %}` 标记，
+训练 labels 使用该标记的 assistant 区域。
+支持 `enable_thinking` 以及模板中的 XML 工具调用格式；
 不额外插入默认 system、thinking 前缀或其他 agent 格式。
-tokenizer 自带的 chat template 以 `<|ERNIE_MASK|>` 开头时（已发布 checkpoint 的 ERNIE tokenizer），
-改用 `ernie5_v2_ernie.jinja`，即该 checkpoint 自带的 chat_template.jinja 加上 `{% generation %}` 标记。
 
-使用与原始 erniebot 相同的 tokenizer 文件。模型目录需要包含 tokenizer.json 和
+使用 checkpoint 自带的 tokenizer 文件。模型目录需要包含 tokenizer.json 和
 tokenizer_config.json；模板本身随 ms-swift 包发布。
 
 ## 训练要求

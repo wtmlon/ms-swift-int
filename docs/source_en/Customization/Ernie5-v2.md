@@ -6,17 +6,13 @@ mcore-bridge; there is no HF modeling code.
 ## Template
 
 The `ernie5_v2` model defaults to the template of the same name. Select it explicitly
-with `--template ernie5_v2`. Its renderer comes from the original erniebot repository's
-`ernie-dataflow/tokenizers/o200k_chatml/chat_template.jinja`. Assistant spans marked by
-`{% generation %}` determine SFT labels. Thinking controls (`enable_thinking`, `preserve_thinking`)
-and the original XML/JSON tool formats are preserved, without adding a default system,
-thinking prefix, or another agent format.
-When the tokenizer's own chat template starts with `<|ERNIE_MASK|>` (the ERNIE tokenizer of the
-released checkpoints), `ernie5_v2_ernie.jinja` is used instead: that checkpoint's
-chat_template.jinja with `{% generation %}` spans added.
+with `--template ernie5_v2`. Its renderer is the checkpoint's own chat_template.jinja (ERNIE
+tokenizer) with `{% generation %}` spans added; the marked assistant spans determine SFT labels.
+`enable_thinking` and the template's XML tool-call format are supported, without adding a default
+system, thinking prefix, or another agent format.
 
-Use the same tokenizer files as erniebot. The model directory needs tokenizer.json
-and tokenizer_config.json. The Jinja templates are included in the ms-swift package.
+Use the checkpoint's own tokenizer files. The model directory needs tokenizer.json
+and tokenizer_config.json. The Jinja template is included in the ms-swift package.
 
 ## Training requirements
 
