@@ -42,6 +42,32 @@
       "supervised_text": "</think>答案是 2。<|im_end|></think>答案是 2。<|im_end|>"
     },
     {
+      "name": "history_loss_false",
+      "messages": [
+        {
+          "role": "user",
+          "content": "你好，计算 1+1。"
+        },
+        {
+          "role": "assistant",
+          "content": "答案是 2。",
+          "reasoning_content": "history",
+          "loss": false
+        },
+        {
+          "role": "user",
+          "content": "继续"
+        },
+        {
+          "role": "assistant",
+          "content": "答案是 2。",
+          "reasoning_content": "current"
+        }
+      ],
+      "text": "<|ERNIE_MASK|><|im_start|>system\n<global_setting>\nreasoning_effort=high\n</global_setting><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>history</think>答案是 2。<|im_end|>\n<|im_start|>user\n继续<|im_end|>\n<|im_start|>assistant\n<think>current</think>答案是 2。<|im_end|>",
+      "supervised_text": "current</think>答案是 2。<|im_end|>"
+    },
+    {
       "name": "system",
       "messages": [
         {
@@ -93,7 +119,25 @@
         }
       ],
       "text": "<|ERNIE_MASK|><|im_start|>system\n<global_setting>\nreasoning_effort=high\n</global_setting><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>逐步求和。</think>答案是 2。<|im_end|>",
-      "supervised_text": "<think>逐步求和。</think>答案是 2。<|im_end|>"
+      "supervised_text": "逐步求和。</think>答案是 2。<|im_end|>"
+    },
+    {
+      "name": "thinking_off",
+      "messages": [
+        {
+          "role": "user",
+          "content": "你好，计算 1+1。"
+        },
+        {
+          "role": "assistant",
+          "content": "答案是 2。"
+        }
+      ],
+      "kwargs": {
+        "enable_thinking": false
+      },
+      "text": "<|ERNIE_MASK|><|im_start|>system\n<global_setting>\n</global_setting><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n</think>答案是 2。<|im_end|>",
+      "supervised_text": "答案是 2。<|im_end|>"
     },
     {
       "name": "reasoning_tags",
@@ -108,7 +152,7 @@
         }
       ],
       "text": "<|ERNIE_MASK|><|im_start|>system\n<global_setting>\nreasoning_effort=high\n</global_setting><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>逐步求和。</think>答案是 2。<|im_end|>",
-      "supervised_text": "<think>逐步求和。</think>答案是 2。<|im_end|>"
+      "supervised_text": "逐步求和。</think>答案是 2。<|im_end|>"
     },
     {
       "name": "reasoning_history_removed",
@@ -136,7 +180,7 @@
         "preserve_thinking": false
       },
       "text": "<|ERNIE_MASK|><|im_start|>system\n<global_setting>\nreasoning_effort=high\n</global_setting><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>history</think>答案是 2。<|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>current</think>答案是 2。<|im_end|>",
-      "supervised_text": "<think>history</think>答案是 2。<|im_end|><think>current</think>答案是 2。<|im_end|>"
+      "supervised_text": "history</think>答案是 2。<|im_end|>current</think>答案是 2。<|im_end|>"
     },
     {
       "name": "tools_xml",
@@ -188,7 +232,7 @@
         }
       ],
       "text": "<|ERNIE_MASK|><|im_start|>system\n<global_setting>\nreasoning_effort=high\nparallel_tool_calls=True\n</global_setting>\n<tool_list>\n[{\"type\": \"function\", \"function\": {\"name\": \"add\", \"description\": \"求和\", \"parameters\": {\"type\": \"object\", \"properties\": {\"x\": {\"type\": \"integer\"}}}}}]\n</tool_list><|im_end|>\n<|im_start|>user\n你好，计算 1+1。<|im_end|>\n<|im_start|>assistant\n<think>调用函数。</think><ernie:tool_call>\n<invoke name=\"add\"><parameter name=\"x\">1</parameter></invoke>\n</ernie:tool_call><|im_end|>\n<|im_start|>tool\n<tool_output>2</tool_output><|im_end|>\n<|im_start|>assistant\n</think>答案是 2。<|im_end|>",
-      "supervised_text": "<think>调用函数。</think><ernie:tool_call>\n<invoke name=\"add\"><parameter name=\"x\">1</parameter></invoke>\n</ernie:tool_call><|im_end|></think>答案是 2。<|im_end|>"
+      "supervised_text": "调用函数。</think><ernie:tool_call>\n<invoke name=\"add\"><parameter name=\"x\">1</parameter></invoke>\n</ernie:tool_call><|im_end|></think>答案是 2。<|im_end|>"
     },
     {
       "name": "inference_on",

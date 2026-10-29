@@ -1,9 +1,9 @@
 # Copyright (c) ModelScope Contributors. All rights reserved.
 import json
-from pathlib import Path
-
 import pytest
 import torch
+from copy import deepcopy
+from pathlib import Path
 from tokenizers import Tokenizer, decoders, models, pre_tokenizers
 from transformers import PretrainedConfig, PreTrainedTokenizerFast
 
@@ -21,8 +21,8 @@ def tokenizer():
     backend.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
     backend.decoder = decoders.ByteLevel()
     tok = PreTrainedTokenizerFast(tokenizer_object=backend, eos_token='<|im_end|>', pad_token='<|im_end|>')
-    tok.model_info = ModelInfo('ernie5_5', 'test-ernie5_5', torch.bfloat16, 8192, None, None,
-                               config=PretrainedConfig(), task_type='causal_lm')
+    tok.model_info = ModelInfo(
+        'ernie5_5', 'test-ernie5_5', torch.bfloat16, 8192, None, None, config=PretrainedConfig(), task_type='causal_lm')
     tok.model_meta = MODEL_MAPPING['ernie5_5']
     return tok
 
@@ -41,6 +41,18 @@ def test_checkpoint_template_rendering(tokenizer, case):
         assert len(labels) == len(encoded['input_ids'])
         assert any(v != -100 for v in labels)
         assert tokenizer.decode([v for v in labels if v != -100]) == case['supervised_text']
+
+
+def test_string_tool_arguments(tokenizer):
+    case = deepcopy(next(c for c in CASES if c['name'] == 'tools_xml'))
+    call = case['messages'][1]['tool_calls'][0]['function']
+    call['arguments'] = json.dumps(call['arguments'])
+    template = get_template(tokenizer, template_type='ernie5_5')
+    template.set_mode('train')
+    encoded = template.encode({'messages': case['messages'], 'tools': case['tools']})
+    assert tokenizer.decode(encoded['input_ids']) == case['text']
+    assert tokenizer.decode([v for v in encoded['labels'] if v != -100]) == case['supervised_text']
+    assert isinstance(call['arguments'], str)
 
 
 def test_dataset_normalization_keeps_tool_reasoning(tokenizer):

@@ -64,6 +64,12 @@ class Ernie5_5Template(Template):
             else:
                 restored.append(message)
         messages = restored
+        for message in messages:
+            for call in message.get('tool_calls') or []:
+                call = call.get('function') or call
+                # The template parses string arguments with `fromjson`, a filter transformers' Jinja env lacks.
+                if isinstance(call.get('arguments'), str):
+                    call['arguments'] = json.loads(call['arguments'])
         while messages and messages[-1]['role'] == 'assistant' and messages[-1].get('content') is None:
             messages.pop()
         kwargs = dict(self.chat_template_kwargs)

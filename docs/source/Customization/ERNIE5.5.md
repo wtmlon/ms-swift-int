@@ -6,7 +6,10 @@
 
 `ernie5_5` 模型默认使用同名模板，显式指定方式为 `--template ernie5_5`。
 模板为 checkpoint 自带的 chat_template.jinja（ERNIE tokenizer）加上 `{% generation %}` 标记，
-训练 labels 使用该标记的 assistant 区域。
+训练 labels 使用该标记的 assistant 区域。`<think>` 属于 prompt，不参与 loss；
+显式关闭思考时，`</think>` 也属于 prompt。开启思考但内容为空时，`</think>` 参与 loss。
+历史 assistant 消息可设置 `"loss": false` 保留上下文而不计算该轮 loss；
+工具调用的 `arguments` 支持 JSON 对象或解码后为 JSON 对象的字符串。
 支持 `enable_thinking` 以及模板中的 XML 工具调用格式；
 不额外插入默认 system、thinking 前缀或其他 agent 格式。
 

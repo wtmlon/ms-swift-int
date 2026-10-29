@@ -237,20 +237,18 @@
         {#- ③ enable_thinking=false 表示关闭思考 -#}
         {%- set is_thinking_off = (enable_thinking is defined and (enable_thinking == false or enable_thinking == 'false' or enable_thinking == False)) -%}
         {{- '<|im_start|>' + message.role + '\n' -}}
-        {#- ms-swift: the SFT-supervised span (think block, answer, tool calls, <|im_end|>). -#}
-        {%- generation -%}
-        {%- if loop.last or (not loop.last and reasoning_content) -%}
-            {%- if is_thinking_off or reasoning_content.strip() == "" -%}
-                {#- ② 关思考或思考内容为空（含仅空白）时只拼接</think> -#}
-                {{- '</think>' -}}
-            {%- else -%}
-                {{- '<think>' -}}
-                {{- reasoning_content.strip('\n') -}}
-                {{- '</think>' -}}
-            {%- endif -%}
-        {%- else -%}
-            {{- '</think>' -}}
+        {%- set think = not is_thinking_off and reasoning_content.strip() != "" -%}
+        {#- ms-swift: as in the generation prompt, <think> (or </think> with thinking off) belongs to the prompt; the
+            SFT-supervised span is the reasoning, answer, tool calls and <|im_end|>. A message with loss=false (an
+            untrained historical turn) is rendered outside the span. -#}
+        {{- '<think>' if think -}}
+        {{- '</think>' if is_thinking_off -}}
+        {%- set turn -%}
+        {%- if think -%}
+            {{- reasoning_content.strip('\n') -}}
         {%- endif -%}
+        {#- ② 关思考或思考内容为空（含仅空白）时只拼接</think> -#}
+        {{- '</think>' if not is_thinking_off -}}
         {#- ⑥ 删除<response></response> -#}
         {%- if content|length > 0 -%}
             {{- content.strip('\n') -}}
@@ -285,7 +283,12 @@
             {{- '</ernie:tool_call>' -}}
         {%- endif -%}
         {{- '<|im_end|>' -}}
-        {%- endgeneration -%}
+        {%- endset -%}
+        {%- if message.loss is defined and message.loss is not none and not message.loss -%}
+            {{- turn -}}
+        {%- else -%}
+            {%- generation -%}{{- turn -}}{%- endgeneration -%}
+        {%- endif -%}
         {{- '\n' if not loop.last else '' -}}
     {%- elif message.role == "tool" -%}
         {%- if loop.first or (messages[loop.index0 - 1].role != "tool") -%}

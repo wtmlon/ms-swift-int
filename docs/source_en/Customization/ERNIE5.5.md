@@ -8,6 +8,10 @@ mcore-bridge; there is no HF modeling code.
 The `ernie5_5` model defaults to the template of the same name. Select it explicitly
 with `--template ernie5_5`. Its renderer is the checkpoint's own chat_template.jinja (ERNIE
 tokenizer) with `{% generation %}` spans added; the marked assistant spans determine SFT labels.
+`<think>` belongs to the prompt and is excluded from loss. When thinking is explicitly disabled,
+`</think>` also belongs to the prompt. When thinking is enabled but the reasoning is empty,
+`</think>` is supervised. Set `"loss": false` on a historical assistant message to keep its context
+without supervising that turn. Tool-call `arguments` accepts a JSON object or a string that decodes to a JSON object.
 `enable_thinking` and the template's XML tool-call format are supported, without adding a default
 system, thinking prefix, or another agent format.
 
